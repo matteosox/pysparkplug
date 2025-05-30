@@ -55,6 +55,7 @@ class EdgeNode:
     group_id: str
     edge_node_id: str
     _metrics: dict[str, Metric]
+    _names_mapping: dict[int, str]
     _devices: dict[str, Device]
     _client: Client
 
@@ -91,6 +92,7 @@ class EdgeNode:
 
     def _setup_metrics(self, metrics: Iterable[Metric]) -> None:
         self._metrics = {}
+        self._names_mapping = {}
         for metric in metrics:
             if metric.name is None:
                 raise ValueError(
@@ -100,6 +102,8 @@ class EdgeNode:
                 raise ValueError(
                     f"Metric {metric} must have a defined datatype when provided to an Edge Node"
                 )
+            if metric.alias is not None:
+                self._names_mapping[metric.alias] = metric.name
             self._metrics[metric.name] = metric
 
     def _setup_will(self) -> None:
@@ -372,22 +376,37 @@ class EdgeNode:
                 an iterable of metrics to be updated
         """
         for metric in metrics:
-            if metric.name is None:
+            metric_name = metric.name or self._names_mapping.get(metric.alias)
+            if metric_name is None:
                 raise ValueError(
-                    f"Metric {metric} must have a defined name when provided to an Edge Node"
+                    f"Metric {metric} must have either a defined name or a valid alias when provided to an Edge Node"
                 )
             try:
-                curr_metric = self._metrics[metric.name]
+                curr_metric = self._metrics[metric_name]
             except KeyError as exc:
                 raise ValueError(
-                    f"Unrecognized metric {metric.name} cannot be updated"
+                    f"Unrecognized metric {metric_name} cannot be updated"
                 ) from exc
             if curr_metric.datatype != metric.datatype:
                 raise ValueError(
                     f"Metric datatype provided {metric.datatype} "
                     f"doesn't match {curr_metric.datatype}"
                 )
-            self._metrics[metric.name] = metric
+            
+            if metric.name is not None:
+                self._metrics[metric_name] = metric
+            else:
+                self._metrics[metric_name] = Metric(
+                    timestamp=metric.timestamp,
+                    name=metric_name,
+                    datatype=metric.datatype,
+                    metadata=metric.metadata,
+                    value=metric.value,
+                    alias=metric.alias,
+                    is_historical=metric.is_historical,
+                    is_transient=metric.is_transient,
+                    is_null=metric.is_null,
+                )
 
         topic = Topic(
             message_type=MessageType.NDATA,
@@ -458,6 +477,7 @@ class Device:
 
     device_id: str
     _metrics: dict[str, Metric]
+    _names_mapping: dict[int, str]
     cmd_callback: Callable[[EdgeNode, Message], None]
 
     def __init__(
@@ -472,6 +492,7 @@ class Device:
 
     def _setup_metrics(self, metrics: Iterable[Metric]) -> None:
         self._metrics = {}
+        self._names_mapping = {}
         for metric in metrics:
             if metric.name is None:
                 raise ValueError(
@@ -481,6 +502,8 @@ class Device:
                 raise ValueError(
                     f"Metric {metric} must have a defined datatype when provided to an Edge Node"
                 )
+            if metric.alias is not None:
+                self._names_mapping[metric.alias] = metric.name
             self._metrics[metric.name] = metric
 
     @property
@@ -496,19 +519,34 @@ class Device:
                 an iterable of metrics to be updated
         """
         for metric in metrics:
-            if metric.name is None:
+            metric_name = metric.name or self._names_mapping.get(metric.alias)
+            if metric_name is None:
                 raise ValueError(
-                    f"Metric {metric} must have a defined name when provided to a Device"
+                    f"Metric {metric} must have either a defined name or a valid alias when provided to a Device"
                 )
             try:
-                curr_metric = self._metrics[metric.name]
+                curr_metric = self._metrics[metric_name]
             except KeyError as exc:
                 raise ValueError(
-                    f"Unrecognized metric {metric.name} cannot be updated"
+                    f"Unrecognized metric {metric_name} cannot be updated"
                 ) from exc
             if curr_metric.datatype != metric.datatype:
                 raise ValueError(
                     f"Metric datatype provided {metric.datatype} "
                     f"doesn't match {curr_metric.datatype}"
                 )
-            self._metrics[metric.name] = metric
+            
+            if metric.name is not None:
+                self._metrics[metric_name] = metric
+            else:
+                self._metrics[metric_name] = Metric(
+                    timestamp=metric.timestamp,
+                    name=metric_name,
+                    datatype=metric.datatype,
+                    metadata=metric.metadata,
+                    value=metric.value,
+                    alias=metric.alias,
+                    is_historical=metric.is_historical,
+                    is_transient=metric.is_transient,
+                    is_null=metric.is_null,
+                )

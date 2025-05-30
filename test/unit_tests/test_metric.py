@@ -32,6 +32,32 @@ class TestMetric(unittest.TestCase):
         self.assertEqual(metric2.value, 42)
         self.assertFalse(metric2.is_null)
 
+    def test_metric_with_name_none_and_alias(self):
+        """Test metric handling when name is None and alias is provided"""
+        metric = Metric(
+            timestamp=1234567890,
+            name=None,
+            alias=123,
+            datatype=DataType.INT32,
+            value=42,
+        )
+
+        # Convert to protobuf
+        pb = metric.to_pb(include_dtype=True)
+        self.assertEqual(pb.timestamp, 1234567890)
+        self.assertEqual(pb.alias, 123)
+        self.assertFalse(pb.HasField("name"))
+        self.assertEqual(pb.int_value, 42)
+        self.assertFalse(pb.is_null)
+
+        # Convert back
+        metric2 = Metric.from_pb(pb)
+        self.assertEqual(metric2.timestamp, 1234567890)
+        self.assertIsNone(metric2.name)
+        self.assertEqual(metric2.alias, 123)
+        self.assertEqual(metric2.value, 42)
+        self.assertFalse(metric2.is_null)
+
     def test_array_null_handling(self):
         """Test array handling with is_null flag"""
         test_cases = [
