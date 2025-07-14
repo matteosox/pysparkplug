@@ -267,6 +267,7 @@ class DData(_Data):
 @dataclasses.dataclass(frozen=True)
 class _Cmd(_PBPayload):
     timestamp: int
+    seq: int
     metrics: tuple[Metric, ...]
 
 
