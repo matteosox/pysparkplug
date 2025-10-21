@@ -57,7 +57,7 @@ class Client:
     ) -> None:
         self._client = paho_mqtt.Client(
             client_id=client_id,  # type: ignore[reportArgumentType]
-            clean_session=True,
+            clean_session=None if MQTTProtocol.MQTT_V5 == protocol else True,
             protocol=protocol,
             transport=(
                 Transport.WS
