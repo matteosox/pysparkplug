@@ -4,6 +4,7 @@ import unittest
 from datetime import datetime, timezone
 
 from pysparkplug import DataType, Metadata, Metric
+from src.pysparkplug._properties import PropertySet, PropertyValue
 
 
 class TestMetric(unittest.TestCase):
@@ -66,7 +67,7 @@ class TestMetric(unittest.TestCase):
                 else:
                     self.assertEqual(metric2.value, value)
 
-    def test_metric_properties(self):
+    def test_metric_flags(self):
         """Test metric property handling"""
         metric = Metric(
             timestamp=1234567890,
@@ -224,3 +225,26 @@ class TestMetric(unittest.TestCase):
         self.assertIsNone(metric2.metadata.file_type)
         self.assertIsNone(metric2.metadata.md5)
         self.assertIsNone(metric2.metadata.description)
+
+    def test_metric_with_properties(self):
+        """Test metric with properties"""
+        metric = Metric(
+            timestamp=1234567890,
+            name="test_metric",
+            datatype=DataType.INT32,
+            value=42,
+            properties=PropertySet(
+                keys=("int",), values=(PropertyValue(type=DataType.INT32, value=123),)
+            ),
+        )
+
+        pb = metric.to_pb(include_dtype=True)
+        self.assertEqual(len(pb.properties.keys), len(pb.properties.values))
+        self.assertEqual(["int"], pb.properties.keys)
+        self.assertEqual(123, pb.properties.values[0].int_value)
+
+        metric2 = metric.from_pb(pb)
+        assert metric2.properties is not None
+        self.assertEqual(len(metric2.properties.keys), len(metric2.properties.values))
+        self.assertEqual(("int",), metric2.properties.keys)
+        self.assertEqual(123, metric2.properties.values[0].value)
