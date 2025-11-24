@@ -28,6 +28,7 @@ from pysparkplug._payload import (
     NDeath,
     State,
 )
+from src.pysparkplug._properties import PropertySet, PropertyValue
 from pysparkplug._time import get_current_timestamp
 from pysparkplug._topic import Topic
 from pysparkplug._version import __version__
@@ -57,6 +58,8 @@ __all__ = [
     "NCmd",
     "NData",
     "NDeath",
+    "PropertySet",
+    "PropertyValue",
     "QoS",
     "State",
     "TLSConfig",

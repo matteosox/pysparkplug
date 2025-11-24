@@ -56,6 +56,8 @@ nitpick_ignore = [
     ("py:class", "pysparkplug._strenum.StrEnum"),
     ("py:class", "sparkplug_b_pb2.Metric"),
     ("py:class", "sparkplug_b_pb2.MetaData"),
+    ("py:class", "sparkplug_b_pb2.PropertySet"),
+    ("py:class", "sparkplug_b_pb2.PropertyValue"),
     ("py:class", "ssl._SSLMethod"),
 ]
 
