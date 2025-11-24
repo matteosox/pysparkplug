@@ -1,3 +1,5 @@
+"""Module defining the PropertySet and PropertyValue dataclasses"""
+
 import dataclasses
 from typing import Optional, Union
 
@@ -15,6 +17,17 @@ __all__ = ["PropertySet", "PropertyValue"]
 
 @dataclasses.dataclass(frozen=True)
 class PropertyValue:
+    """Class representing a Sparkplug B property value
+
+    Args:
+        type:
+            datatype associated with this property value
+        value:
+            the value of the property
+        is_null:
+            if this is null - explicitly say so rather than using -1, false, etc
+    """
+
     type: DataType
     value: Optional[
         Union[int, float, bool, str, "PropertySet", tuple["PropertySet", ...]]
@@ -61,6 +74,15 @@ class PropertyValue:
 
 @dataclasses.dataclass(frozen=True)
 class PropertySet:
+    """Class representing an array of Sparkplug B properties
+
+    Args:
+        keys:
+            names of the properties
+        values:
+            values of the properties
+    """
+
     keys: tuple[str, ...]
     values: tuple[PropertyValue, ...]
 
